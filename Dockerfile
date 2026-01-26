@@ -73,12 +73,6 @@ RUN php artisan key:generate
 # Create storage link
 RUN php artisan storage:link
 
-# Create SQLite database and sessions table
-RUN touch database/database.sqlite && \
-    php artisan migrate:install && \
-    php artisan session:table && \
-    php artisan migrate --force
-
 # Expose port 80
 EXPOSE 80
 
