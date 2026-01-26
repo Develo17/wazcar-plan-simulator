@@ -12,8 +12,9 @@ Route::get('/simulateur', function () {
     return view('simulateurcarplan');
 });
 
-Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-Route::post('/register', [RegisterController::class, 'register']);
+Route::get('/register', function () {
+    return redirect('/simulateur');
+})->name('register');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
