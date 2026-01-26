@@ -257,7 +257,7 @@
                     
                     <input type="range" 
                            id="depositPercentage" 
-                           min="5" 
+                           min="0" 
                            max="50" 
                            value="20" 
                            step="5"
