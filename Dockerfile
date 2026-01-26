@@ -73,6 +73,10 @@ RUN php artisan key:generate
 # Create storage link
 RUN php artisan storage:link
 
+# Initialize database and run migrations
+RUN php artisan migrate:install && \
+    php artisan migrate --force
+
 # Expose port 80
 EXPOSE 80
 
