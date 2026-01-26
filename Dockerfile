@@ -56,6 +56,9 @@ RUN a2dissite 000-default.conf
 # Copy project files
 COPY . /var/www/html/
 
+# Copy environment file for Render
+COPY .env.render .env
+
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs
 
@@ -64,14 +67,17 @@ RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html/storage \
     && chmod -R 755 /var/www/html/bootstrap/cache
 
-# Create .env file
-RUN cp .env.example .env
-
 # Generate application key
 RUN php artisan key:generate
 
 # Create storage link
 RUN php artisan storage:link
+
+# Create SQLite database and sessions table
+RUN touch database/database.sqlite && \
+    php artisan migrate:install && \
+    php artisan session:table && \
+    php artisan migrate --force
 
 # Expose port 80
 EXPOSE 80
