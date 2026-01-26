@@ -551,7 +551,7 @@
                 
                 <div class="text-gray-600">
                     <p>© 2024 Waz'CAR PLAN. Tous droits réservés.</p>
-                    <p class="text-sm mt-1">contact@carplan.ci • +225 XX XX XX XX</p>
+                    <p class="text-sm mt-1">carplan@lebonwaz.com • +241 065 73 71 22</p>
                 </div>
             </div>
         </div>
