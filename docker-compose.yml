@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:80"
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=http://localhost:8000
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=wazcar_plan
+      - DB_USERNAME=wazcar_user
+      - DB_PASSWORD=wazcar_password
+      - MAIL_MAILER=smtp
+      - MAIL_HOST=smtp.mailtrap.io
+      - MAIL_PORT=2525
+      - MAIL_USERNAME=null
+      - MAIL_PASSWORD=null
+      - MAIL_ENCRYPTION=null
+      - MAIL_FROM_ADDRESS=contact@wazcarplan.ci
+      - MAIL_FROM_NAME="Waz'CAR PLAN"
+    depends_on:
+      - mysql
+    volumes:
+      - .:/var/www/html
+    networks:
+      - wazcar-network
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: wazcar_plan
+      MYSQL_USER: wazcar_user
+      MYSQL_PASSWORD: wazcar_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - wazcar-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: wazcar_user
+      PMA_PASSWORD: wazcar_password
+    depends_on:
+      - mysql
+    networks:
+      - wazcar-network
+
+volumes:
+  mysql_data:
+
+networks:
+  wazcar-network:
+    driver: bridge
