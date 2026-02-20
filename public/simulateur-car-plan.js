@@ -26,6 +26,14 @@ const CONFIG = {
     DEPOSIT_RANGE: { min: 0, max: 50, step: 5 },  // Acompte 0-50%
     DURATION_RANGE: { min: 6, max: 48, step: 6 },  // Durée 6-48 mois (step corrigé)
     
+    // Coûts obligatoires (Assurance + GPS)
+    INSURANCE: {
+        mandatory: true,           // Coché par défaut
+        insurance_monthly: 85000,  // 85.000 FCFA/mois
+        gps_monthly: 20000,        // 20.000 FCFA/mois
+        total_monthly: 105000      // Total assurance+GPS
+    },
+    
     // Valeurs par défaut
     DEFAULTS: {
         carPrice: 15000000,
@@ -226,8 +234,11 @@ function applyDepositRules(selectedDeposit, netSalary) {
  * @returns {object} {isEligible: boolean, message: string, debtRatio: number}
  */
 function checkAffordability(monthlyPayment, netSalary) {
-    // Calcul du ratio d'endettement
-    const debtRatio = netSalary > 0 ? (monthlyPayment * 100) / netSalary : 0;
+    // Ajouter les coûts obligatoires (assurance + GPS)
+    const totalMonthlyPayment = monthlyPayment + CONFIG.INSURANCE.total_monthly;
+    
+    // Calcul du ratio d'endettement avec tous les coûts
+    const debtRatio = netSalary > 0 ? (totalMonthlyPayment * 100) / netSalary : 0;
     
     // Vérification du salaire minimum
     if (netSalary < CONFIG.MIN_SALARY) {
@@ -241,7 +252,7 @@ function checkAffordability(monthlyPayment, netSalary) {
     const maxAffordable = netSalary * CONFIG.MAX_DEBT_RATIO;
     
     // Vérification du ratio d'endettement
-    if (monthlyPayment > maxAffordable) {
+    if (totalMonthlyPayment > maxAffordable) {
         return {
             isEligible: false,
             message: `Attention : La mensualité (≈ ${Math.round(debtRatio)}% du salaire) dépasse le ratio maximal de ${Math.round(CONFIG.MAX_DEBT_RATIO * 100)}% autorisé. Pour être éligible, vous pouvez : augmenter l'acompte, choisir une durée plus longue ou un modèle moins cher.`,
@@ -320,8 +331,17 @@ function simulateCost() {
         currentSimulation.monthlyPayment = monthlyPayment;
         
         // 7. AFFICHAGE DE LA MENSUALITÉ
+        const totalMonthlyPayment = monthlyPayment + CONFIG.INSURANCE.total_monthly;
+        const totalInsuranceCost = CONFIG.INSURANCE.total_monthly * durationMonths;
+        
         document.getElementById('monthlyPayment').textContent = formatCurrency(monthlyPayment);
+        document.getElementById('totalMonthlyPayment').textContent = formatCurrency(totalMonthlyPayment);
+        document.getElementById('totalInsuranceCost').textContent = formatCurrency(totalInsuranceCost);
+        document.getElementById('insuranceDurationInfo').textContent = `${formatCurrency(CONFIG.INSURANCE.total_monthly)} × ${durationMonths} mois = ${formatCurrency(totalInsuranceCost)}`;
+        
         animateValueChange('monthlyPayment', 'bg-green-50');
+        animateValueChange('totalMonthlyPayment', 'bg-green-50');
+        animateValueChange('totalInsuranceCost', 'bg-blue-50');
         
         // 8. VÉRIFICATION DE L'ÉLIGIBILITÉ ET MISE À JOUR DE L'INTERFACE
         const affordability = checkAffordability(monthlyPayment, netSalary);
@@ -379,6 +399,8 @@ function displayValidationError(carPrice, selectedDepositPercentage) {
     document.getElementById('totalCarCost').textContent = formatCurrency(carPrice);
     document.getElementById('depositCost').textContent = formatCurrency(0);
     document.getElementById('monthlyPayment').textContent = formatCurrency(0);
+    document.getElementById('totalMonthlyPayment').textContent = formatCurrency(0);
+    document.getElementById('totalInsuranceCost').textContent = formatCurrency(0);
     
     const affordabilityNote = document.getElementById('affordabilityNote');
     affordabilityNote.className = 'text-sm mt-4 p-2 rounded bg-red-50 text-red-700 border border-red-200 font-semibold';
